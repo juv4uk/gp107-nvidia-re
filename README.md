@@ -182,3 +182,16 @@ sudo ./pascal/02_bar_identity        # ручний root-свідок
 Переваги ВОЛЬНОСТІ — коротка людяна форма, простота ознайомлення, свобода досліджувати й творити, взаємність волі, рівність автора й отримувача перед принципом, свобода наступників і орієнтир на меншу залежність. Це переваги етичного задуму, а не додаткові юридичні умови. Не приписуйте п'яти реченням окремих положень про комерційність, розповсюдження, субліцензування, патенти, copyleft, гарантії, відповідальність, припинення чи сумісність з іншими ліцензіями.
 
 Повна політика для агентів, provenance-межі, переваги й чесно зазначені юридичні обмеження: [VOLNOST-POLICY.md](https://github.com/juv4uk/pravda/blob/master/VOLNOST-POLICY.md).
+
+
+## Ліцензія та походження
+
+Оригінальні авторські матеріали цього репозиторію, права на які належать автору, — під **ВОЛЬНІСТЮ** ([LICENSE](LICENSE)). Чужі роботи, upstream, форки, vendor, submodule, SDK, залежності, дані, моделі, firmware та медіа зберігають власні ліцензії, права, attribution і NOTICE. Кореневий LICENSE не перелицензовує автоматично все дерево.
+
+Етичні переваги ВОЛЬНОСТІ: свобода користування, вивчення, зміни й творення нового; взаємність волі; симетрія автора й користувача; недопущення влади над наступником; орієнтир на більше можливостей і меншу залежність; лаконічність і людська зрозумілість. Це не додаткові юридичні гарантії.
+
+Не називай ВОЛЬНІСТЬ MIT/GPL/Apache, copyleft, public domain, OSI-approved або стандартним SPDX ID. Не домислюй патентні права, warranties, liability, termination, sublicensing, source disclosure, share-alike чи галузеві заборони. Не переносити VEPL/HFL-чернетки в чинні умови. Не змінюй LICENSE/VOLNOST.md без прямого рішення власника.
+
+NVIDIA firmware/microcode, hardware dumps, upstream reverse-engineering sources, third-party drivers and binaries keep their own licenses, notices and legal restrictions. Do not assume root LICENSE grants redistribution rights.
+
+Повні правила для агентів, переваг і provenance: [політика ВОЛЬНОСТІ](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md).
