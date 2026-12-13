@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/vyshnia-logo.svg" alt="Вишня на торті" width="120"></p>
+
 # gp107-nvidia-re
 
 Дослідницькі матеріали про протокол взаємодії з драйвером NVIDIA Pascal **GP107** (GeForce GTX 1050 Ti) у Linux: вузли пристроїв, номери `ioctl`, класи команд Resource Manager (RM) і шлях від публічних точок входу CUDA до `/dev/nvidia*`. Репозиторій — дослідницька база знань із невеликими незалежно написаними пробниками мовами C і Free Pascal. Це **не** заміна CUDA Runtime і **не** сховище декомпільованого коду виробника.
