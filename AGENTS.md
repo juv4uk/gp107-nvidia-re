@@ -2,7 +2,7 @@
 
 Наш підтверджений оригінальний авторський внесок — під ВОЛЬНІСТЮ. Чужий код, firmware, microcode, reverse-engineered artifacts, upstream, vendor, submodule, залежності, firmware blobs, дампи, бази даних, моделі та медіа зберігають власні ліцензії, права й notices. Кореневий LICENSE не перелицензовує автоматично все дерево.
 
-Прочитай [міжрепозиторну політику ВОЛЬНОСТІ](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOST-AND-AUTHORSHIP.md) і [реєстр provenance](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/REPOSITORIES-LICENSE-AUDIT.md).
+Прочитай [міжрепозиторну політику ВОЛЬНОСТІ](https://github.com/juv4uk/pravda/blob/master/VOLNOST-POLICY.md) і [реєстр provenance](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/REPOSITORIES-LICENSE-AUDIT.md).
 
 **Переваги ВОЛЬНОСТІ:** свобода користування, вивчення, зміни та творення нового; взаємність волі; симетрія автора й користувача; недопущення влади над наступником; більше можливостей і менше залежності; зрозумілий короткий текст. Це етичний задум, не додаткові юридичні гарантії.
 
