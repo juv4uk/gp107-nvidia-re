@@ -16,6 +16,7 @@ on:
       - "evidence/**"
       - "experiments/**"
       - "docs/**"
+      - "tests/**"
   pull_request:
     paths:
       - ".github/workflows/gp107-static-validation.yml"
@@ -87,6 +88,9 @@ jobs:
 
       - name: Matrix collector runtime firewall and manifest verification
         run: bash scripts/test-gp107-matrix-collector.sh
+
+      - name: nvdriver GP107 pre-GSP source-contract tests
+        run: python3 -m unittest tests.test_nvdriver_gp107_preflight
 
       - name: Run host-independent fail-closed source guard
         run: make test-valid-cards-static
