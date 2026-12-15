@@ -225,7 +225,7 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
   for field in sys_vendor product_name product_version board_vendor board_name board_version bios_vendor bios_version bios_date; do
     path="$DMI_ROOT/$field"
     if [ -r "$path" ]; then
-      value="$(tr -d '\000' < "$path" 2>/dev/null | tr '\r\n' ' ' | sed 's/[[:space:]]\+/ /g')"
+      value="$(tr -d '\000' < "$path" 2>/dev/null | tr '\r\n' ' ' | sed -e 's/^[[:space:]]\+//' -e 's/[[:space:]]\+$//' -e 's/[[:space:]]\+/ /g')"
       value="${value:0:200}"
       printf 'dmi.%s=%s\n' "$field" "${value:-EMPTY}"
     else
@@ -255,7 +255,7 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
 
   if command -v mokutil >/dev/null 2>&1; then
     if secure_state="$(mokutil --sb-state 2>/dev/null)"; then
-      secure_state="$(printf '%s\n' "$secure_state" | sed -n '1p' | tr '\r\n' ' ' | sed 's/[[:space:]]\+/ /g')"
+      secure_state="$(printf '%s\n' "$secure_state" | sed -n '1p' | tr '\r\n' ' ' | sed -e 's/^[[:space:]]\+//' -e 's/[[:space:]]\+$//' -e 's/[[:space:]]\+/ /g')"
       printf 'secure_boot=%s\n' "${secure_state:-UNKNOWN}"
     else
       echo 'secure_boot=UNKNOWN:mokutil-query-failed'
@@ -303,18 +303,22 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
   package_version() {
     local package="$1" version=""
     if command -v dpkg-query >/dev/null 2>&1; then
-      version="$(dpkg-query -W -f='${Version}' "$package" 2>/dev/null)" && { printf '%s\n' "$version"; return; }
+      version="$(dpkg-query -W -f='${Version}' "$package" 2>/dev/null || true)"
     elif command -v rpm >/dev/null 2>&1; then
-      version="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' "$package" 2>/dev/null)" && { printf '%s\n' "$version"; return; }
+      version="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' "$package" 2>/dev/null || true)"
     elif command -v pacman >/dev/null 2>&1; then
-      version="$(pacman -Q "$package" 2>/dev/null | awk '{print $2}')" && { printf '%s\n' "$version"; return; }
+      version="$(pacman -Q "$package" 2>/dev/null | awk '{print $2}' || true)"
     elif command -v apk >/dev/null 2>&1; then
-      version="$(apk info -e "$package" 2>/dev/null)" && { printf '%s\n' "$version"; return; }
+      version="$(apk info -v "$package" 2>/dev/null || true)"
     else
       printf '%s\n' 'NOT_AVAILABLE:package-manager'
       return
     fi
-    printf '%s\n' 'NOT_INSTALLED_OR_UNKNOWN'
+    if [ -n "$version" ]; then
+      printf '%s\n' "$version"
+    else
+      printf '%s\n' 'NOT_INSTALLED_OR_UNKNOWN'
+    fi
   }
   for package in mesa-vulkan-drivers mesa-dri-drivers libdrm2 libdrm libvulkan1 vulkan-loader linux-firmware firmware-linux nvidia-driver nvidia-driver-libs nvidia-utils akmod-nvidia xserver-xorg-video-nouveau; do
     printf 'package.%s=%s\n' "$package" "$(package_version "$package")"
