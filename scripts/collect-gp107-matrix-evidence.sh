@@ -3,6 +3,7 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SYS_ROOT="${WSM_SYS_ROOT:-/sys}"
+HOST_ROOT="${WSM_HOST_ROOT:-/}"
 OUT="${1:-$ROOT/evidence/matrix-$(date -u +%Y%m%dT%H%M%SZ)}"
 REFERENCE_VENDOR="0x10de"
 REFERENCE_DEVICE="0x1c82"
@@ -204,6 +205,145 @@ else
   printf 'NOT_AVAILABLE: no GP107 hwmon/telemetry nodes\n' >> "$THERMAL"
   record clocks_thermal "NOT_AVAILABLE:gp107-hwmon"
 fi
+
+
+# Privacy-bounded platform baseline. Read only an explicit allowlist; never read
+# DMI serials/UUIDs, efivars contents, VBIOS sysfs ROM, or device MMIO.
+PLATFORM="$OUT/11-host-platform-baseline.txt"
+{
+  printf '# Host platform baseline (read-only; collected %s)\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  if command -v uname >/dev/null 2>&1; then
+    printf 'kernel_release=%s\n' "$(uname -r 2>/dev/null || echo UNKNOWN)"
+    printf 'kernel_arch=%s\n' "$(uname -m 2>/dev/null || echo UNKNOWN)"
+  else
+    echo 'kernel_release=NOT_AVAILABLE:uname'
+    echo 'kernel_arch=NOT_AVAILABLE:uname'
+  fi
+  if [ -d "$SYS_ROOT/firmware/efi" ]; then echo 'boot_mode=UEFI'; else echo 'boot_mode=LEGACY_OR_UNKNOWN'; fi
+
+  DMI_ROOT="$SYS_ROOT/class/dmi/id"
+  for field in sys_vendor product_name product_version board_vendor board_name board_version bios_vendor bios_version bios_date; do
+    path="$DMI_ROOT/$field"
+    if [ -r "$path" ]; then
+      value="$(tr -d '\000' < "$path" 2>/dev/null | tr '\r\n' ' ' | sed -e 's/^[[:space:]]\+//' -e 's/[[:space:]]\+$//' -e 's/[[:space:]]\+/ /g')"
+      value="${value:0:200}"
+      printf 'dmi.%s=%s\n' "$field" "${value:-EMPTY}"
+    else
+      printf 'dmi.%s=NOT_AVAILABLE\n' "$field"
+    fi
+  done
+
+  CPUINFO="$HOST_ROOT/proc/cpuinfo"
+  if [ -r "$CPUINFO" ]; then
+    cpu_model="$(awk -F: '/^(model name|Hardware)[[:space:]]*:/ {sub(/^[[:space:]]+/, "", $2); print $2; exit}' "$CPUINFO")"
+    printf 'cpu_model=%s\n' "${cpu_model:-NOT_AVAILABLE}"
+  else
+    echo 'cpu_model=NOT_AVAILABLE:/proc/cpuinfo'
+  fi
+  CMDLINE="$HOST_ROOT/proc/cmdline"
+  if [ -r "$CMDLINE" ]; then
+    iommu_args="$(tr ' ' '\n' < "$CMDLINE" | grep -E '^(intel_iommu|amd_iommu|iommu|iommu\.strict|pcie_acs_override)(=|$)' | tr '\n' ' ' | sed 's/[[:space:]]\+$//' || true)"
+    printf 'iommu_cmdline=%s\n' "${iommu_args:-NOT_SET_OR_NOT_VISIBLE}"
+  else
+    echo 'iommu_cmdline=NOT_AVAILABLE:/proc/cmdline'
+  fi
+  iommu_count=0
+  for group in "$SYS_ROOT"/kernel/iommu_groups/*; do
+    [ -d "$group" ] && iommu_count=$((iommu_count + 1))
+  done
+  printf 'iommu_group_count=%s\n' "$iommu_count"
+
+  if command -v mokutil >/dev/null 2>&1; then
+    if secure_state="$(mokutil --sb-state 2>/dev/null)"; then
+      secure_state="$(printf '%s\n' "$secure_state" | sed -n '1p' | tr '\r\n' ' ' | sed -e 's/^[[:space:]]\+//' -e 's/[[:space:]]\+$//' -e 's/[[:space:]]\+/ /g')"
+      printf 'secure_boot=%s\n' "${secure_state:-UNKNOWN}"
+    else
+      echo 'secure_boot=UNKNOWN:mokutil-query-failed'
+    fi
+  else
+    echo 'secure_boot=NOT_AVAILABLE:mokutil'
+  fi
+
+  kernel_release="$(uname -r 2>/dev/null || true)"
+  if [ -r "$HOST_ROOT/proc/config.gz" ] && command -v gzip >/dev/null 2>&1; then
+    if config_hash="$(gzip -cd "$HOST_ROOT/proc/config.gz" 2>/dev/null | sha256sum | awk '{print $1}')"; then
+      printf 'kernel_config_sha256=%s\n' "$config_hash"
+    else
+      echo 'kernel_config_sha256=FAILED:proc-config-gz'
+    fi
+  elif [ -n "$kernel_release" ] && [ -r "$HOST_ROOT/boot/config-$kernel_release" ]; then
+    printf 'kernel_config_sha256=%s\n' "$(sha256sum "$HOST_ROOT/boot/config-$kernel_release" | awk '{print $1}')"
+  else
+    echo 'kernel_config_sha256=NOT_AVAILABLE'
+  fi
+
+  source_tree="$HOST_ROOT/lib/modules/$kernel_release/build"
+  if [ -n "$kernel_release" ] && [ -d "$source_tree" ] && command -v git >/dev/null 2>&1; then
+    if source_commit="$(git -C "$source_tree" rev-parse --verify HEAD 2>/dev/null)"; then
+      printf 'kernel_source_commit=%s\n' "$source_commit"
+    else
+      echo 'kernel_source_commit=NOT_AVAILABLE:not-a-git-tree'
+    fi
+  else
+    echo 'kernel_source_commit=NOT_AVAILABLE:source-tree'
+  fi
+
+  for module in nouveau nvidia; do
+    if command -v modinfo >/dev/null 2>&1; then
+      if module_version="$(modinfo -F version "$module" 2>/dev/null)"; then
+        printf 'module.%s.version=%s\n' "$module" "${module_version:-EMPTY}"
+      else
+        printf 'module.%s.version=NOT_AVAILABLE\n' "$module"
+      fi
+    else
+      printf 'module.%s.version=NOT_AVAILABLE:modinfo\n' "$module"
+    fi
+  done
+
+  package_version() {
+    local package="$1" version=""
+    if command -v dpkg-query >/dev/null 2>&1; then
+      version="$(dpkg-query -W -f='${Version}' "$package" 2>/dev/null || true)"
+    elif command -v rpm >/dev/null 2>&1; then
+      version="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' "$package" 2>/dev/null || true)"
+    elif command -v pacman >/dev/null 2>&1; then
+      version="$(pacman -Q "$package" 2>/dev/null | awk '{print $2}' || true)"
+    elif command -v apk >/dev/null 2>&1; then
+      version="$(apk info -v "$package" 2>/dev/null || true)"
+    else
+      printf '%s\n' 'NOT_AVAILABLE:package-manager'
+      return
+    fi
+    if [ -n "$version" ]; then
+      printf '%s\n' "$version"
+    else
+      printf '%s\n' 'NOT_INSTALLED_OR_UNKNOWN'
+    fi
+  }
+  for package in mesa-vulkan-drivers mesa-dri-drivers libdrm2 libdrm libvulkan1 vulkan-loader linux-firmware firmware-linux nvidia-driver nvidia-driver-libs nvidia-utils akmod-nvidia xserver-xorg-video-nouveau; do
+    printf 'package.%s=%s\n' "$package" "$(package_version "$package")"
+  done
+
+  if [ -n "${WSM_VBIOS_VERSION:-}" ]; then
+    safe_vbios_version="$(printf '%s' "$WSM_VBIOS_VERSION" | tr '\r\n' ' ' | sed 's/[[:space:]]\+/ /g')"
+    printf 'vbios_version=%s\n' "${safe_vbios_version:0:120}"
+  else
+    echo 'vbios_version=UNPROVEN:not-explicitly-provided'
+  fi
+  if [ -n "${WSM_VBIOS_IMAGE:-}" ] && [ -f "$WSM_VBIOS_IMAGE" ] && [ ! -L "$WSM_VBIOS_IMAGE" ]; then
+    printf 'vbios_local_image_sha256=%s\n' "$(sha256sum "$WSM_VBIOS_IMAGE" | awk '{print $1}')"
+    if command -v stat >/dev/null 2>&1; then
+      printf 'vbios_local_image_bytes=%s\n' "$(stat -c '%s' "$WSM_VBIOS_IMAGE" 2>/dev/null || echo UNKNOWN)"
+    fi
+    echo 'vbios_local_image_content=NOT_COPIED'
+  else
+    echo 'vbios_local_image=UNPROVEN:not-explicitly-provided'
+  fi
+  echo 'privacy=serials-uuid-hostname-raw-vbios-not-collected'
+  echo 'hardware_access=NO_MMIO_NO_GPU_API_NO_DEVICE_WRITES'
+} > "$PLATFORM" 2>&1
+record host_platform collected
+note host_platform "captured $PLATFORM"
 
 # Filter kernel log and record actual command status.
 if ! command -v dmesg >/dev/null 2>&1; then
