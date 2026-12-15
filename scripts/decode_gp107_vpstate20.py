@@ -340,6 +340,9 @@ def main(argv: list[str] | None = None) -> int:
             location = locate_gp107_vpstate20(content, args.image_offset, args.image_length)
             report = parse_vpstate20(content, location["vpstate_table_offset"])
             report["location"] = location
+            report["evidence_scope"] = (
+                "offline selected-image BIT/PERF/VPState resolution only; no device or driver access"
+            )
         else:
             report = parse_vpstate20(content, args.offset)
     except OSError as exc:
