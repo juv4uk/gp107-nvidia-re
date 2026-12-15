@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fail-closed validator for exact-device nvdriver evidence attribution.
 
-This checks a small JSON ledger only. It never discovers a GPU, loads a driver,
-opens a device, reads registers, uses sudo, or performs network access.
+This tool validates a JSON ledger only. It never discovers a GPU, loads a
+driver, opens a device, reads registers, uses sudo, or performs network access.
 A PASS for another Pascal card can never satisfy a GTX 1050 Ti target stage.
 """
 from __future__ import annotations
@@ -17,6 +17,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_LEDGER = ROOT / "evidence" / "nvdriver-target-stage-ledger.json"
 PCI_ID_RE = re.compile(r"^10de:[0-9a-f]{4}$")
+COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
 TARGET_STAGES = ("level_0_offline", "level_1_first_open", "level_2_runtime")
 STAGE_STATUSES = {"NOT_RUN", "BLOCKED", "PASS", "FAIL", "UNPROVEN"}
 SOURCE_STATUSES = {"NOT_RUN", "BLOCKED", "PASS"}
@@ -63,8 +64,9 @@ def validate_ledger(data: Any) -> list[str]:
             names.append(name)
         if stage.get("pci_id") != target_id:
             problems.append(f"{prefix}.pci_id must match exact target {target_id}")
+
         status = stage.get("status")
-        if status not in STAGE_STATUSES:
+        if not isinstance(status, str) or status not in STAGE_STATUSES:
             problems.append(f"{prefix}.status is not a supported stage status")
             continue
         evidence = stage.get("evidence")
@@ -82,7 +84,8 @@ def validate_ledger(data: Any) -> list[str]:
                 if not _is_http_url(evidence.get("url")):
                     problems.append(f"{prefix}: evidence.url must be an https URL")
         elif status == "BLOCKED":
-            if not isinstance(stage.get("blocker"), str) or not stage["blocker"].strip():
+            blocker = stage.get("blocker")
+            if not isinstance(blocker, str) or not blocker.strip():
                 problems.append(f"{prefix}: BLOCKED requires a non-empty blocker")
 
     if len(names) != len(set(names)):
@@ -98,11 +101,15 @@ def validate_ledger(data: Any) -> list[str]:
     if not isinstance(source, dict):
         problems.append("source_preflight must be an object")
     else:
-        if source.get("result") not in SOURCE_STATUSES:
+        source_result = source.get("result")
+        if not isinstance(source_result, str) or source_result not in SOURCE_STATUSES:
             problems.append("source_preflight.result must be NOT_RUN, BLOCKED, or PASS")
         if not _is_http_url(source.get("evidence_url")):
             problems.append("source_preflight.evidence_url must be an https URL")
-        if source.get("result") == "BLOCKED":
+        observed_commit = source.get("observed_upstream_commit")
+        if not isinstance(observed_commit, str) or not COMMIT_RE.fullmatch(observed_commit):
+            problems.append("source_preflight.observed_upstream_commit must be a 40-digit Git SHA")
+        if source_result == "BLOCKED":
             if not _is_http_url(source.get("blocker_url")):
                 problems.append("blocked source_preflight requires an https blocker_url")
             if not isinstance(source.get("notes"), str) or not source["notes"].strip():
@@ -123,6 +130,9 @@ def validate_ledger(data: Any) -> list[str]:
             problems.append(f"{prefix}.pci_id must be a vendor:device ID like 10de:1c82")
         elif pci_id == target_id:
             problems.append(f"{prefix}: external witness cannot use the exact target PCI ID")
+        gpu = witness.get("gpu")
+        if not isinstance(gpu, str) or not gpu.strip():
+            problems.append(f"{prefix}.gpu must be a non-empty string")
         test_name = witness.get("test")
         if not isinstance(test_name, str) or not test_name.strip():
             problems.append(f"{prefix}.test must be a non-empty string")
@@ -131,11 +141,13 @@ def validate_ledger(data: Any) -> list[str]:
             if key in witness_keys:
                 problems.append(f"{prefix}: duplicate external witness {key}")
             witness_keys.add(key)
-        if witness.get("status") not in WITNESS_STATUSES:
+        witness_status = witness.get("status")
+        if not isinstance(witness_status, str) or witness_status not in WITNESS_STATUSES:
             problems.append(f"{prefix}.status must be PASS, FAIL, or UNPROVEN")
         if not _is_http_url(witness.get("evidence_url")):
             problems.append(f"{prefix}.evidence_url must be an https URL")
-        if not isinstance(witness.get("limitations"), str) or not witness["limitations"].strip():
+        limitations = witness.get("limitations")
+        if not isinstance(limitations, str) or not limitations.strip():
             problems.append(f"{prefix}.limitations must explain the scope boundary")
     return problems
 
