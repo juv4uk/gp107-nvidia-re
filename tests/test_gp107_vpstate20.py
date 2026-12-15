@@ -270,11 +270,13 @@ class Gp107Vpstate20DecoderTests(unittest.TestCase):
 
     def test_narrow_image_slice_disambiguates_multiple_bit_directories(self) -> None:
         image = bytearray(make_vbios())
-        second_bit = 0x180
+        second_bit = 0x800
         header = bytes(image[0x80 : 0x80 + 20])
+        image.extend(bytes(second_bit + len(header) - len(image)))
         image[second_bit : second_bit + len(header)] = header
-        location = locate_gp107_vpstate20(bytes(image), image_offset=0, image_length=0x170)
+        location = locate_gp107_vpstate20(bytes(image), image_offset=0, image_length=0x780)
         self.assertEqual(location["bit_directory"]["offset"], 0x80)
+        self.assertEqual(location["vpstate_table_offset"], 0x500)
 
     def test_duplicate_perf_tokens_are_rejected(self) -> None:
         image = make_vbios(extra_tokens=[(0x50, 2, 0x3C, 0x240)])
