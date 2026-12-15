@@ -77,12 +77,15 @@ def validate_ledger(data: Any) -> list[str]:
             if not isinstance(evidence, dict):
                 problems.append(f"{prefix}: {status} requires an evidence object")
             else:
-                if evidence.get("kind") != "physical-target":
-                    problems.append(f"{prefix}: {status} requires kind=physical-target")
+                expected_kind = "offline-target" if name == "level_0_offline" else "physical-target"
+                if evidence.get("kind") != expected_kind:
+                    problems.append(f"{prefix}: {status} requires kind={expected_kind}")
                 if evidence.get("pci_id") != target_id:
                     problems.append(f"{prefix}: evidence PCI ID must equal {target_id}")
                 if not _is_http_url(evidence.get("url")):
                     problems.append(f"{prefix}: evidence.url must be an https URL")
+                if not isinstance(evidence.get("scope"), str) or not evidence["scope"].strip():
+                    problems.append(f"{prefix}: evidence.scope must define the limited claim")
         elif status == "BLOCKED":
             blocker = stage.get("blocker")
             if not isinstance(blocker, str) or not blocker.strip():
