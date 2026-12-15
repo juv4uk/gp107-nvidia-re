@@ -84,7 +84,6 @@ def make_vbios(
         perf_offset + 0x3C,
         pstate_offset + 10 + 57,
         vpstate_offset + len(actual_vpstate),
-        token_pointer + max(token_data_size, 0x3C) if token_pointer < 0x10000 else 0,
     )
     image = bytearray(size)
 
