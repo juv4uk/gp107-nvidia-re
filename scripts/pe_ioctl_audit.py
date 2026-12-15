@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-Volnist
+# SPDX-License-Identifier: LicenseRef-VOLNOSTI
 """Static, read-only PE audit of a shipped Windows CUDA DLL.
 
 No driver ioctl, no MMIO, no execution of target code. Uses pefile + capstone.

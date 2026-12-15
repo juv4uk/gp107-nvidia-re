@@ -1,6 +1,6 @@
 # NVK GP107 vector-add harness
 
-<!-- SPDX-License-Identifier: LicenseRef-Volnist -->
+<!-- SPDX-License-Identifier: LicenseRef-VOLNOSTI -->
 
 **Стан:** clean-room source/build harness. PHYSICAL_GPU_TEST=NOT_RUN.
 **Ціль:** NVIDIA GeForce GTX 1050 Ti, Pascal GP107, PCI 10de:1c82.
