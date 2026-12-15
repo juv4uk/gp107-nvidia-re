@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SPDX-License-Identifier: LicenseRef-Volnist
+# SPDX-License-Identifier: LicenseRef-VOLNOSTI
 # Artifact-scoped, fail-closed SHA-256 verification for recorded evidence.
 #
 # This is a shim, not a second implementation. The gate is
