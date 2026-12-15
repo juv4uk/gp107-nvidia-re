@@ -203,7 +203,7 @@ class Gp107Vpstate20DecoderTests(unittest.TestCase):
 
     def test_truncated_header_and_rows_are_rejected(self) -> None:
         with self.assertRaisesRegex(DecodeError, "truncated VPState header"):
-            parse_vpstate20(b"\\x20\\x12")
+            parse_vpstate20(bytes((32, 18)))
         with self.assertRaisesRegex(DecodeError, "truncated rows"):
             parse_vpstate20(make_table()[:-1])
 
