@@ -45,7 +45,7 @@ def _decode_clock(raw_word: int, slot: int) -> dict[str, Any]:
 
 
 
-BIT_SIGNATURE = b"\\xff\\xb8BIT\\x00"
+BIT_SIGNATURE = bytes((255, 184, 66, 73, 84, 0))
 BIT_MIN_HEADER_BYTES = 12
 BIT_MIN_TOKEN_BYTES = 6
 PERF_TOKEN_ID = 0x50
