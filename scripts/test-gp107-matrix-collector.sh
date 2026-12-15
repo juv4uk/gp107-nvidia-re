@@ -7,7 +7,7 @@ finish() {
   local rc=$?
   if [ "$rc" -ne 0 ]; then
     printf 'MATRIX-COLLECTOR-TEST-FAIL status=%s\n' "$rc" >&2
-    for artifact in "$WORK"/*.log "$WORK"/*/00-status.txt "$WORK"/*/10-manifest-check.txt; do
+    for artifact in "$WORK"/*.log "$WORK"/*/00-status.txt "$WORK"/*/10-manifest-check.txt "$WORK"/*/11-host-platform-baseline.txt; do
       [ -f "$artifact" ] || continue
       printf '\n--- %s ---\n' "$artifact" >&2
       sed -n '1,120p' "$artifact" >&2 || true
