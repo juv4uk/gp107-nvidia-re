@@ -103,7 +103,10 @@ def analyze_source(source: str) -> dict[str, Any]:
         "checks": checks,
         "reasons": reasons,
         "upstream_reference": UPSTREAM_REPOSITORY,
-        "known_upstream_blocker": None if passed else KNOWN_UPSTREAM_BLOCKER,
+        "known_upstream_blocker": (
+            KNOWN_UPSTREAM_BLOCKER
+            if not checks["inventory_called_on_legacy_path"] else None
+        ),
         "hardware_access": "NONE",
     }
 
@@ -146,8 +149,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     report = analyze_source(source_file.read_text(encoding="utf-8", errors="replace"))
-    report["source_commit"] = git_metadata(source_root)["commit"]
-    report["source_worktree"] = git_metadata(source_root)["worktree"]
+    metadata = git_metadata(source_root)
+    report["source_commit"] = metadata["commit"]
+    report["source_worktree"] = metadata["worktree"]
 
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
