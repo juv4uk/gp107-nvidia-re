@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: LicenseRef-Volnist
+# SPDX-License-Identifier: LicenseRef-VOLNOSTI
 """Verify recorded evidence manifests with narrowly scoped, fail-closed exceptions."""
 
 from __future__ import annotations
