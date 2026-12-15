@@ -9,9 +9,14 @@
     {
       "name": "level_0_offline",
       "pci_id": "10de:1c82",
-      "status": "NOT_RUN",
-      "evidence": null,
-      "notes": "Offline nvdriver stage not yet accepted for the exact target."
+      "status": "PASS",
+      "evidence": {
+        "kind": "offline-target",
+        "pci_id": "10de:1c82",
+        "url": "https://github.com/nvdriver/nvdriver/pull/332#issuecomment-7725386128",
+        "scope": "CPU-only VPState 2.0 VBIOS decode on the exact GTX 1050 Ti ROM; independent byte-level parser agreed across the reported comparisons. This does not exercise the driver's ROM fetch, first-open, or runtime."
+      },
+      "notes": "Limited offline VBIOS decode PASS only; do not promote this to first-open or runtime support."
     },
     {
       "name": "level_1_first_open",
@@ -59,6 +64,14 @@
       "status": "PASS",
       "evidence_url": "https://github.com/nvdriver/nvdriver/pull/1607",
       "limitations": "Different GPU family and PCI device ID; not GP107 and not GTX 1050 Ti."
+    },
+    {
+      "pci_id": "10de:1c81",
+      "gpu": "GeForce GTX 1050 (GP107)",
+      "test": "Bare-metal staged bring-up and bit-exact CUDA 1M-kernel result on nvdriver PR #332 tip 6810aed9",
+      "status": "PASS",
+      "evidence_url": "https://github.com/nvdriver/nvdriver/pull/332#issuecomment-7680763552",
+      "limitations": "GTX 1050 desktop has PCI ID 10de:1c81, not the target 10de:1c82 GTX 1050 Ti. Similar GPU family does not make it an exact-target witness."
     }
   ]
 }
