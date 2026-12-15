@@ -226,8 +226,8 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
     path="$DMI_ROOT/$field"
     if [ -r "$path" ]; then
       value="$(tr -d '\000' < "$path" 2>/dev/null | tr '\r\n' ' ' | sed 's/[[:space:]]\+/ /g')"
-      value="\${value:0:200}"
-      printf 'dmi.%s=%s\n' "$field" "\${value:-EMPTY}"
+      value="${value:0:200}"
+      printf 'dmi.%s=%s\n' "$field" "${value:-EMPTY}"
     else
       printf 'dmi.%s=NOT_AVAILABLE\n' "$field"
     fi
@@ -236,14 +236,14 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
   CPUINFO="$HOST_ROOT/proc/cpuinfo"
   if [ -r "$CPUINFO" ]; then
     cpu_model="$(awk -F: '/^(model name|Hardware)[[:space:]]*:/ {sub(/^[[:space:]]+/, "", $2); print $2; exit}' "$CPUINFO")"
-    printf 'cpu_model=%s\n' "\${cpu_model:-NOT_AVAILABLE}"
+    printf 'cpu_model=%s\n' "${cpu_model:-NOT_AVAILABLE}"
   else
     echo 'cpu_model=NOT_AVAILABLE:/proc/cpuinfo'
   fi
   CMDLINE="$HOST_ROOT/proc/cmdline"
   if [ -r "$CMDLINE" ]; then
     iommu_args="$(tr ' ' '\n' < "$CMDLINE" | grep -E '^(intel_iommu|amd_iommu|iommu|iommu\.strict|pcie_acs_override)(=|$)' | tr '\n' ' ' | sed 's/[[:space:]]\+$//' || true)"
-    printf 'iommu_cmdline=%s\n' "\${iommu_args:-NOT_SET_OR_NOT_VISIBLE}"
+    printf 'iommu_cmdline=%s\n' "${iommu_args:-NOT_SET_OR_NOT_VISIBLE}"
   else
     echo 'iommu_cmdline=NOT_AVAILABLE:/proc/cmdline'
   fi
@@ -256,7 +256,7 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
   if command -v mokutil >/dev/null 2>&1; then
     if secure_state="$(mokutil --sb-state 2>/dev/null)"; then
       secure_state="$(printf '%s\n' "$secure_state" | sed -n '1p' | tr '\r\n' ' ' | sed 's/[[:space:]]\+/ /g')"
-      printf 'secure_boot=%s\n' "\${secure_state:-UNKNOWN}"
+      printf 'secure_boot=%s\n' "${secure_state:-UNKNOWN}"
     else
       echo 'secure_boot=UNKNOWN:mokutil-query-failed'
     fi
@@ -291,7 +291,7 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
   for module in nouveau nvidia; do
     if command -v modinfo >/dev/null 2>&1; then
       if module_version="$(modinfo -F version "$module" 2>/dev/null)"; then
-        printf 'module.%s.version=%s\n' "$module" "\${module_version:-EMPTY}"
+        printf 'module.%s.version=%s\n' "$module" "${module_version:-EMPTY}"
       else
         printf 'module.%s.version=NOT_AVAILABLE\n' "$module"
       fi
@@ -303,7 +303,7 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
   package_version() {
     local package="$1" version=""
     if command -v dpkg-query >/dev/null 2>&1; then
-      version="$(dpkg-query -W -f='\${Version}' "$package" 2>/dev/null)" && { printf '%s\n' "$version"; return; }
+      version="$(dpkg-query -W -f='${Version}' "$package" 2>/dev/null)" && { printf '%s\n' "$version"; return; }
     elif command -v rpm >/dev/null 2>&1; then
       version="$(rpm -q --qf '%{VERSION}-%{RELEASE}.%{ARCH}' "$package" 2>/dev/null)" && { printf '%s\n' "$version"; return; }
     elif command -v pacman >/dev/null 2>&1; then
@@ -320,13 +320,13 @@ PLATFORM="$OUT/11-host-platform-baseline.txt"
     printf 'package.%s=%s\n' "$package" "$(package_version "$package")"
   done
 
-  if [ -n "\${WSM_VBIOS_VERSION:-}" ]; then
+  if [ -n "${WSM_VBIOS_VERSION:-}" ]; then
     safe_vbios_version="$(printf '%s' "$WSM_VBIOS_VERSION" | tr '\r\n' ' ' | sed 's/[[:space:]]\+/ /g')"
-    printf 'vbios_version=%s\n' "\${safe_vbios_version:0:120}"
+    printf 'vbios_version=%s\n' "${safe_vbios_version:0:120}"
   else
     echo 'vbios_version=UNPROVEN:not-explicitly-provided'
   fi
-  if [ -n "\${WSM_VBIOS_IMAGE:-}" ] && [ -f "$WSM_VBIOS_IMAGE" ] && [ ! -L "$WSM_VBIOS_IMAGE" ]; then
+  if [ -n "${WSM_VBIOS_IMAGE:-}" ] && [ -f "$WSM_VBIOS_IMAGE" ] && [ ! -L "$WSM_VBIOS_IMAGE" ]; then
     printf 'vbios_local_image_sha256=%s\n' "$(sha256sum "$WSM_VBIOS_IMAGE" | awk '{print $1}')"
     if command -v stat >/dev/null 2>&1; then
       printf 'vbios_local_image_bytes=%s\n' "$(stat -c '%s' "$WSM_VBIOS_IMAGE" 2>/dev/null || echo UNKNOWN)"
