@@ -31,3 +31,14 @@
 Повна міжрепозиторна політика: [BRANCH-WORKFLOW.md](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/BRANCH-WORKFLOW.md). У разі конфлікту з давнішими загальними правилами про короткі робочі гілки цей пізніший припис власника має пріоритет.
 <!-- OWNER-DEFAULT-BRANCH-FIRST:END -->
 
+## Авторство комітів і атрибуція інструментів
+
+Кожен новий коміт власника або агента, який працює від його імені, має використовувати одну ідентичність автора й комітера:
+- Name: `AHAPXICT`.
+- Email: налаштована адреса GitHub `@users.noreply.github.com`.
+
+Не додавай `Co-authored-by` для Claude, Codex, ChatGPT, Copilot, Gemini, Cursor, локальних AI-агентів або інших інструментів. Не записуй інструмент як Git author/committer; не додавай `Generated-by` footer, URL сесії агента чи приватні службові метадані. AI-моделі та агенти — засоби роботи, а не автори чи співавтори власної роботи власника.
+
+Зберігай справжні author/committer-метадані upstream і сторонніх контриб'юторів та GitHub-generated merge records. Не переписуй чуже авторство під `AHAPXICT` і не видаляй сторонні LICENSE/NOTICE.
+
+Це правило стосується нових комітів. Не переписуй історичні author/committer поля або наявні attribution trailer-и без окремої прямої вказівки власника. Нормативний документ: [політика ВОЛЬНОСТЕЙ та авторства](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md).
