@@ -194,4 +194,4 @@ sudo ./pascal/02_bar_identity        # ручний root-свідок
 
 NVIDIA firmware/microcode, hardware dumps, upstream reverse-engineering sources, third-party drivers and binaries keep their own licenses, notices and legal restrictions. Do not assume root LICENSE grants redistribution rights.
 
-Повні правила для агентів, переваг і provenance: [політика ВОЛЬНОСТЕЙ](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/VOLNOSTI-AND-AUTHORSHIP.md).
+Повні правила для агентів, переваг і provenance: [політика ВОЛЬНОСТЕЙ](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md).
