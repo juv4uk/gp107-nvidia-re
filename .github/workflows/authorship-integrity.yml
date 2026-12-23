@@ -5,7 +5,6 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
   push:
-    branches: [master]
 
 permissions:
   contents: read
@@ -14,13 +13,12 @@ jobs:
   authorship-integrity:
     name: reject machine authorship attribution
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - name: Check out pushed or proposed commits
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
       - name: Validate new commit authorship
         env:
@@ -29,72 +27,53 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
           PUSH_BEFORE: ${{ github.event.before || '' }}
           PUSH_AFTER: ${{ github.event.after || '' }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
             range="$PR_BASE_SHA..$PR_HEAD_SHA"
           elif [[ "$PUSH_BEFORE" =~ ^0+$ ]]; then
-            if git rev-parse "$PUSH_AFTER^" >/dev/null 2>&1; then
-              range="$PUSH_AFTER^..$PUSH_AFTER"
+            if base="$(git merge-base "origin/$DEFAULT_BRANCH" "$PUSH_AFTER")"; then
+              range="$base..$PUSH_AFTER"
             else
               range="$PUSH_AFTER"
             fi
           else
             range="$PUSH_BEFORE..$PUSH_AFTER"
           fi
-
-          mapfile -t commits < <(git rev-list "$range")
+          mapfile -t commits < <(git rev-list --no-merges "$range")
           if (("${#commits[@]}" == 0)); then
-            echo "No new commits to inspect."
+            echo "No new non-merge commits to inspect."
             exit 0
           fi
-
-          owner_login="juv4uk"
+          expected_login="juv4uk"
+          expected_email="85576956+juv4uk@users.noreply.github.com"
           failed=0
-
-          is_machine_identity() {
-            local identity
-            identity="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
-            printf '%s\n' "$identity" | grep -Eiq '(anthropic\.com|claude([ -]sonnet|[ -]opus)?([[:space:]<]|$)|junie|jetbrains\.com|copilot|codex|chatgpt|openai\.com|github-actions\[bot\]|dependabot\[bot\]|renovate\[bot\]|agents@[^[:space:]]*\.invalid|wsm[ -]?agent|sens[ -]?agent|gp107-nvidia-re[ -]?agent|wsm-os-lisp[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|sourcegraph|tabnine|amazon[ -]?q|continue[ .-]?dev|roo[ -]?code|swe[ -]?agent)'
-          }
-
           for sha in "${commits[@]}"; do
             author_name="$(git show -s --format=%an "$sha")"
             author_email="$(git show -s --format=%ae "$sha")"
             committer_name="$(git show -s --format=%cn "$sha")"
             committer_email="$(git show -s --format=%ce "$sha")"
-
             author_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.author.login // empty')"
             committer_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.committer.login // empty')"
-
-            author_identity="$author_name <$author_email> [$author_login]"
-            committer_identity="$committer_name <$committer_email> [$committer_login]"
-
-            if is_machine_identity "$author_identity"; then
-              echo "::error::Commit $sha has a machine identity in Author: $author_identity"
+            if [[ "$author_login" != "$expected_login" || "$author_email" != "$expected_email" ]]; then
+              echo "::error::Commit $sha has non-owner author: account='$author_login', name='$author_name', email='$author_email'"
               failed=1
             fi
-            if is_machine_identity "$committer_identity"; then
-              echo "::error::Commit $sha has a machine identity in Committer: $committer_identity"
+            if [[ "$committer_login" != "$expected_login" || "$committer_email" != "$expected_email" ]]; then
+              echo "::error::Commit $sha has non-owner committer: account='$committer_login', name='$committer_name', email='$committer_email'"
               failed=1
             fi
-
             message="$(git show -s --format=%B "$sha")"
-            while IFS= read -r trailer; do
-              [[ "$trailer" =~ ^[Cc]o-[Aa]uthored-[Bb]y: ]] || continue
-              if is_machine_identity "$trailer"; then
-                echo "::error::Commit $sha attributes a machine as co-author: $trailer"
-                failed=1
-              fi
-            done <<< "$message"
+            if printf '%s\n' "$message" | grep -Eiq '^Co-[Aa]uthored-[Bb]y:.*(claude|junie|copilot|codex|chatgpt|openai|anthropic|wsm[ -]?agent|sens[ -]?agent|gp107-nvidia-re[ -]?agent|wsm-os-lisp[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|codeium|open[ -]?code|roo[ -]?code|sourcegraph|cody|tabnine|amazon[ -]?q|jetbrains[ -]?ai|continue[ .-]?dev|swe[ -]?agent|github-actions\[bot\]|dependabot\[bot\]|renovate\[bot\]|deepseek|qwen|mistral|grok)'; then
+              echo "::error::Commit $sha attributes machine authorship through a Co-authored-by trailer."
+              failed=1
+            fi
           done
-
           if ((failed != 0)); then
-            echo "::error::Machine accounts, tools, and agents cannot be authors or co-authors. Genuine human author and co-author records are preserved."
+            echo "::error::New commits must belong to GitHub account juv4uk. Machines and software tools are not authors or co-authors."
             exit 1
           fi
-
-          echo "No machine authorship attribution found in the inspected commits."
+          echo "All new commits pass the owner-account authorship policy."
