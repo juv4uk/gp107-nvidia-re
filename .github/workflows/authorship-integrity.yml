@@ -19,6 +19,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
@@ -27,6 +28,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha || '' }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+          PR_HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name || '' }}
           PUSH_BEFORE: ${{ github.event.before || '' }}
           PUSH_AFTER: ${{ github.event.after || '' }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
@@ -70,8 +72,12 @@ jobs:
             committer_name="$(git show -s --format=%cn "$sha")"
             committer_email="$(git show -s --format=%ce "$sha")"
 
-            author_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.author.login // empty')"
-            committer_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.committer.login // empty')"
+            metadata_repository="$GITHUB_REPOSITORY"
+            if [[ "$EVENT_NAME" == "pull_request_target" && -n "$PR_HEAD_REPOSITORY" ]]; then
+              metadata_repository="$PR_HEAD_REPOSITORY"
+            fi
+            author_login="$(gh api "repos/$metadata_repository/commits/$sha" --jq '.author.login // empty')"
+            committer_login="$(gh api "repos/$metadata_repository/commits/$sha" --jq '.committer.login // empty')"
 
             author_identity="$author_name <$author_email> [$author_login]"
             committer_identity="$committer_name <$committer_email> [$committer_login]"
