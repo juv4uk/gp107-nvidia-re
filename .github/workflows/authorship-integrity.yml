@@ -46,15 +46,20 @@ jobs:
             range="$PUSH_BEFORE..$PUSH_AFTER"
           fi
 
-          mapfile -t commits < <(git rev-list --no-merges "$range")
+          mapfile -t commits < <(git rev-list "$range")
           if (("${#commits[@]}" == 0)); then
-            echo "No new non-merge commits to inspect."
+            echo "No new commits to inspect."
             exit 0
           fi
 
-          expected_login="juv4uk"
-          expected_email="85576956+juv4uk@users.noreply.github.com"
+          owner_login="juv4uk"
           failed=0
+
+          is_machine_identity() {
+            local identity
+            identity="$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+            printf '%s\n' "$identity" | grep -Eiq '(anthropic\.com|claude([ -]sonnet|[ -]opus)?([[:space:]<]|$)|junie|jetbrains\.com|copilot|codex|chatgpt|openai\.com|github-actions\[bot\]|dependabot\[bot\]|renovate\[bot\]|agents@[^[:space:]]*\.invalid|wsm[ -]?agent|sens[ -]?agent|gp107-nvidia-re[ -]?agent|wsm-os-lisp[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|sourcegraph|tabnine|amazon[ -]?q|continue[ .-]?dev|roo[ -]?code|swe[ -]?agent)'
+          }
 
           for sha in "${commits[@]}"; do
             author_name="$(git show -s --format=%an "$sha")"
@@ -62,31 +67,34 @@ jobs:
             committer_name="$(git show -s --format=%cn "$sha")"
             committer_email="$(git show -s --format=%ce "$sha")"
 
-            # GitHub API writes may expose the owner's public profile name (AHAPXICT)
-            # in raw Git metadata. The authenticated GitHub account and noreply email
-            # are the authoritative identity checks.
             author_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.author.login // empty')"
             committer_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.committer.login // empty')"
 
-            if [[ "$author_login" != "$expected_login" || "$author_email" != "$expected_email" ]]; then
-              echo "::error::Commit $sha has non-owner author: account='$author_login', name='$author_name', email='$author_email'"
+            author_identity="$author_name <$author_email> [$author_login]"
+            committer_identity="$committer_name <$committer_email> [$committer_login]"
+
+            if is_machine_identity "$author_identity"; then
+              echo "::error::Commit $sha has a machine identity in Author: $author_identity"
               failed=1
             fi
-            if [[ "$committer_login" != "$expected_login" || "$committer_email" != "$expected_email" ]]; then
-              echo "::error::Commit $sha has non-owner committer: account='$committer_login', name='$committer_name', email='$committer_email'"
+            if is_machine_identity "$committer_identity"; then
+              echo "::error::Commit $sha has a machine identity in Committer: $committer_identity"
               failed=1
             fi
 
             message="$(git show -s --format=%B "$sha")"
-            if printf '%s\n' "$message" | grep -Eiq '^Co-authored-by:.*(claude|junie|copilot|codex|chatgpt|openai|anthropic|wsm[ -]?agent|sens[ -]?agent|gp107-nvidia-re[ -]?agent|wsm-os-lisp[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|sourcegraph|tabnine|amazon[ -]?q|jetbrains[ -]?ai|continue[ .-]?dev|roo[ .-]?code|swe[ -]?agent|github-actions\[bot\]|dependabot\[bot\]|renovate\[bot\])'; then
-              echo "::error::Commit $sha attributes machine authorship through a Co-authored-by trailer."
-              failed=1
-            fi
+            while IFS= read -r trailer; do
+              [[ "$trailer" =~ ^[Cc]o-[Aa]uthored-[Bb]y: ]] || continue
+              if is_machine_identity "$trailer"; then
+                echo "::error::Commit $sha attributes a machine as co-author: $trailer"
+                failed=1
+              fi
+            done <<< "$message"
           done
 
           if ((failed != 0)); then
-            echo "::error::New owner commits must belong to GitHub account juv4uk. Machines and software tools are not authors or co-authors."
+            echo "::error::Machine accounts, tools, and agents cannot be authors or co-authors. Genuine human author and co-author records are preserved."
             exit 1
           fi
 
-          echo "All new commits pass the owner-account authorship policy."
+          echo "No machine authorship attribution found in the inspected commits."
