@@ -1,6 +1,6 @@
 # AGENTS.md — ліцензія та походження
 
-Наш підтверджений оригінальний авторський внесок — під ВОЛЬНОСТЯМИ. Чужий код, firmware, microcode, reverse-engineered artifacts, upstream, vendor, submodule, залежності, firmware blobs, дампи, бази даних, моделі та медіа зберігають власні ліцензії, права й notices. Кореневий LICENSE не перелицензовує автоматично все дерево.
+Авторська робота власника — під ВОЛЬНОСТЯМИ. Чужий код, firmware, microcode, reverse-engineered artifacts, upstream, vendor, submodule, залежності, firmware blobs, дампи, бази даних, моделі та медіа зберігають власні ліцензії, права й notices. Кореневий LICENSE не перелицензовує автоматично все дерево.
 
 Прочитай [міжрепозиторну політику ВОЛЬНОСТЕЙ](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md) і [реєстр provenance](https://github.com/juv4uk/ecosystem/blob/master/docs/policy/REPOSITORIES-LICENSE-AUDIT.md).
 
@@ -17,7 +17,7 @@
 
 ## Публічне джерело ліцензійної політики
 
-Повні нормативні правила, переваги та правові межі «ВОЛЬНОСТЕЙ»: [Політика ВОЛЬНОСТЕЙ](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md). Наші підтверджені оригінальні матеріали — під ВОЛЬНОСТЯМИ; сторонні матеріали зберігають власні ліцензії, copyright, attribution та NOTICE. Невідоме походження — BLOCK / ASK-OWNER.
+Повні нормативні правила, переваги та правові межі «ВОЛЬНОСТЕЙ»: [Політика ВОЛЬНОСТЕЙ](https://github.com/juv4uk/pravda/blob/master/docs/LICENSING-POLICY.md). Авторські матеріали власника — під ВОЛЬНОСТЯМИ; сторонні матеріали зберігають власні ліцензії, copyright, attribution та NOTICE. Невідоме походження — BLOCK / ASK-OWNER.
 
 
 <!-- OWNER-DEFAULT-BRANCH-FIRST:BEGIN -->
