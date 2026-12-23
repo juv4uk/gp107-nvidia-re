@@ -29,6 +29,7 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
           PUSH_BEFORE: ${{ github.event.before || '' }}
           PUSH_AFTER: ${{ github.event.after || '' }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -51,7 +52,7 @@ jobs:
             exit 0
           fi
 
-          expected_name="juv4uk"
+          expected_login="juv4uk"
           expected_email="85576956+juv4uk@users.noreply.github.com"
           failed=0
 
@@ -61,12 +62,18 @@ jobs:
             committer_name="$(git show -s --format=%cn "$sha")"
             committer_email="$(git show -s --format=%ce "$sha")"
 
-            if [[ "$author_name" != "$expected_name" || "$author_email" != "$expected_email" ]]; then
-              echo "::error::Commit $sha has non-owner author: $author_name <$author_email>"
+            # GitHub API writes may expose the owner's public profile name (AHAPXICT)
+            # in raw Git metadata. The authenticated GitHub account and noreply email
+            # are the authoritative identity checks.
+            author_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.author.login // empty')"
+            committer_login="$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq '.committer.login // empty')"
+
+            if [[ "$author_login" != "$expected_login" || "$author_email" != "$expected_email" ]]; then
+              echo "::error::Commit $sha has non-owner author: account='$author_login', name='$author_name', email='$author_email'"
               failed=1
             fi
-            if [[ "$committer_name" != "$expected_name" || "$committer_email" != "$expected_email" ]]; then
-              echo "::error::Commit $sha has non-owner committer: $committer_name <$committer_email>"
+            if [[ "$committer_login" != "$expected_login" || "$committer_email" != "$expected_email" ]]; then
+              echo "::error::Commit $sha has non-owner committer: account='$committer_login', name='$committer_name', email='$committer_email'"
               failed=1
             fi
 
@@ -78,8 +85,8 @@ jobs:
           done
 
           if ((failed != 0)); then
-            echo "::error::Only juv4uk may be recorded as author and committer of new owner commits. Machines and software tools are not authors or co-authors."
+            echo "::error::New owner commits must belong to GitHub account juv4uk. Machines and software tools are not authors or co-authors."
             exit 1
           fi
 
-          echo "All new commits pass the owner-authorship policy."
+          echo "All new commits pass the owner-account authorship policy."
