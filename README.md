@@ -19,6 +19,8 @@
 
 # gp107-nvidia-re
 
+**Автор · Author:** [AHAPXICT](https://github.com/juv4uk)
+
 Дослідницькі матеріали про протокол взаємодії з драйвером NVIDIA Pascal **GP107** (GeForce GTX 1050 Ti) у Linux: вузли пристроїв, номери `ioctl`, класи команд Resource Manager (RM) і шлях від публічних точок входу CUDA до `/dev/nvidia*`. Репозиторій — дослідницька база знань із невеликими незалежно написаними пробниками мовами C і Free Pascal. Це **не** заміна CUDA Runtime і **не** сховище декомпільованого коду виробника.
 
 ## Середовище, на якому перевірено результати
@@ -185,6 +187,10 @@ sudo ./pascal/02_bar_identity        # ручний root-свідок
 
 
 ## Ліцензія та походження
+
+**Авторство.** Авторська робота в цьому репозиторії є виключно роботою AHAPXICT. Автор не дозволяє применшувати його внесок у розвиток наук і технологій або приписувати його роботу машині чи іншій людині.
+
+**Authorship.** The authored work in this repository is solely the work of AHAPXICT. The author does not permit belittling this contribution to science and technology, or attributing the work to a machine or to another person.
 
 Оригінальні авторські матеріали цього репозиторію, права на які належать автору, — під **ВОЛЬНОСТЯМИ** ([LICENSE](LICENSE)). Чужі роботи, upstream, форки, vendor, submodule, SDK, залежності, дані, моделі, firmware та медіа зберігають власні ліцензії, права, attribution і NOTICE. Кореневий LICENSE не перелицензовує автоматично все дерево.
 
