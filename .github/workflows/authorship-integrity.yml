@@ -71,7 +71,7 @@ jobs:
             fi
 
             message="$(git show -s --format=%B "$sha")"
-            if printf '%s\\n' "$message" | grep -Eiq '^Co-authored-by:.*(claude|junie|copilot|codex|chatgpt|openai|anthropic|wsm[ -]?agent|sens[ -]?agent|gp107-nvidia-re[ -]?agent|wsm-os-lisp[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|sourcegraph|tabnine|amazon[ -]?q|jetbrains[ -]?ai|continue[ .-]?dev|roo[ .-]?code|swe[ -]?agent|github-actions\\[bot\\]|dependabot\\[bot\\]|renovate\\[bot\\])'; then
+            if printf '%s\n' "$message" | grep -Eiq '^Co-authored-by:.*(claude|junie|copilot|codex|chatgpt|openai|anthropic|wsm[ -]?agent|sens[ -]?agent|gp107-nvidia-re[ -]?agent|wsm-os-lisp[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|sourcegraph|tabnine|amazon[ -]?q|jetbrains[ -]?ai|continue[ .-]?dev|roo[ .-]?code|swe[ -]?agent|github-actions\[bot\]|dependabot\[bot\]|renovate\[bot\])'; then
               echo "::error::Commit $sha attributes machine authorship through a Co-authored-by trailer."
               failed=1
             fi
