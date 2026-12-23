@@ -92,6 +92,11 @@ jobs:
             fi
 
             message="$(git show -s --format=%B "$sha")"
+            # Мітки машини: співавтор, посилання на сесію, рекламний рядок.
+            if grep -Eiq '^[[:space:]]*(co-authored-by:.*((claude|anthropic|manus|junie|copilot|codex|chatgpt|openai|gemini|cursor|devin|aider|windsurf|codeium|opencode|open code|deepseek|qwen|mistral|grok)([^[:alpha:]]|$)|[ -]agent[[:space:]]*<)|(claude|codex|chatgpt|gemini|manus|junie)-session:|[^[:alnum:]]*generated[ -](with|by):?[^[:alnum:]]*(claude|anthropic|manus|junie|copilot|codex|chatgpt|openai|gemini|cursor|devin|aider|windsurf|codeium|opencode|open code|deepseek|qwen|mistral|grok)([^[:alnum:]]|$))' <<< "$message"; then
+              echo "::error::Коміт $sha має мітку машини в повідомленні."
+              failed=1
+            fi
             while IFS= read -r trailer; do
               [[ "$trailer" =~ ^[Cc]o-[Aa]uthored-[Bb]y: ]] || continue
               if is_machine_identity "$trailer"; then
