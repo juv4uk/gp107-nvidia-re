@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-VOLNOSTI
+# Спільна версія для сховищ власника: ecosystem/scripts/spilne/authorship-integrity.yml
 name: Authorship integrity
 
 on:
@@ -15,13 +16,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - name: Check out pushed or proposed commits without executing PR code
+      # pull_request_target працює з ключем самого сховища, тож сюди береться лише
+      # власний код. Запропоновані коміти приходять далі як дані й не виконуються.
+      - name: Check out trusted code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
+
+      - name: Fetch proposed commits as data, without a checkout
+        if: github.event_name == 'pull_request_target'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --quiet origin "+refs/pull/${PR_NUMBER}/head:refs/remotes/pull/head"
+          git cat-file -e "${PR_HEAD_SHA}^{commit}"
 
       - name: Validate commit authorship metadata and trailers
         env:
@@ -33,6 +45,8 @@ jobs:
           PUSH_AFTER: ${{ github.event.after || '' }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           GH_TOKEN: ${{ github.token }}
+          # 'true': приймати лише коміти власника (злиття через сайт GitHub не рахуються).
+          OWNER_ONLY: 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -42,7 +56,8 @@ jobs:
           elif [[ "$PUSH_AFTER" =~ ^0+$ ]]; then
             echo "Branch deletion event; no commit range to inspect."
             exit 0
-          elif [[ "$PUSH_BEFORE" =~ ^0+$ ]]; then
+          elif [[ "$PUSH_BEFORE" =~ ^0+$ ]] || ! git cat-file -e "$PUSH_BEFORE^{commit}" 2>/dev/null; then
+            # New branch, or a rewritten one whose old tip is no longer available.
             if base="$(git merge-base "origin/$DEFAULT_BRANCH" "$PUSH_AFTER")"; then
               range="$base..$PUSH_AFTER"
             else
@@ -52,7 +67,11 @@ jobs:
             range="$PUSH_BEFORE..$PUSH_AFTER"
           fi
 
-          mapfile -t commits < <(git rev-list "$range")
+          commit_list="$(git rev-list "$range")"
+          commits=()
+          if [[ -n "$commit_list" ]]; then
+            mapfile -t commits <<< "$commit_list"
+          fi
           if (("${#commits[@]}" == 0)); then
             echo "No new commits to inspect."
             exit 0
@@ -83,12 +102,21 @@ jobs:
             committer_identity="$committer_name <$committer_email> [$committer_login]"
 
             if is_machine_identity "$author_identity"; then
-              echo "::error::Commit $sha has a machine identity in Author: $author_identity"
+              echo "::error::Commit $sha has a machine identity in Author."
               failed=1
             fi
             if is_machine_identity "$committer_identity"; then
-              echo "::error::Commit $sha has a machine identity in Committer: $committer_identity"
+              echo "::error::Commit $sha has a machine identity in Committer."
               failed=1
+            fi
+
+            if [[ "$OWNER_ONLY" == true && "$(git show -s --format=%P "$sha" | wc -w)" -lt 2 ]]; then
+              owner_email="85576956+juv4uk@users.noreply.github.com"
+              if [[ "$author_login" != juv4uk || "$author_email" != "$owner_email" ||
+                    "$committer_login" != juv4uk || "$committer_email" != "$owner_email" ]]; then
+                echo "::error::Коміт $sha належить не власникові."
+                failed=1
+              fi
             fi
 
             message="$(git show -s --format=%B "$sha")"
@@ -100,7 +128,7 @@ jobs:
             while IFS= read -r trailer; do
               [[ "$trailer" =~ ^[Cc]o-[Aa]uthored-[Bb]y: ]] || continue
               if is_machine_identity "$trailer"; then
-                echo "::error::Commit $sha attributes a machine as co-author: $trailer"
+                echo "::error::Commit $sha attributes a machine as co-author."
                 failed=1
               fi
             done <<< "$message"
