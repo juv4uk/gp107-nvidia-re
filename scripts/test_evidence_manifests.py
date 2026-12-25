@@ -238,6 +238,17 @@ class EvidenceManifestExceptionTests(unittest.TestCase):
         result, _ = verify_manifest(self.root, self.manifest, {})
         self.assertEqual(result.verified, 1)
 
+    def test_manifest_metadata_value_with_spaces_is_not_an_entry(self) -> None:
+        # Справжній маніфест має рядок `uname=Linux WSM ...` зі пробілами.
+        digest, recorded, _ = self.records[0]
+        self.manifest.write_text(
+            "uname=Linux WSM 7.2.15+kali-amd64 #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux\n"
+            f"{digest}  {recorded}\n",
+            encoding="utf-8",
+        )
+        result, _ = verify_manifest(self.root, self.manifest, {})
+        self.assertEqual(result.verified, 1)
+
     def test_malformed_exception_fails(self) -> None:
         with self.assertRaisesRegex(ManifestError, "exactly four"):
             self.write_exceptions([f"{self.manifest_rel}\t{self.missing_path}\t{self.missing_sha}"])

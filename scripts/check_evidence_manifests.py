@@ -13,6 +13,9 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+# Рядок-пам'ятка: ключ-ідентифікатор і `=` на початку рядка; значення може
+# містити пробіли (напр. `uname=Linux WSM ...`).
+MEMO_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_.-]*=")
 MANIFEST_GLOB = "*99-manifest.txt"
 SELF_MANIFEST_NAME = "99-manifest.txt"
 
@@ -69,8 +72,9 @@ def parse_manifest(path: Path) -> list[Entry]:
             continue
         fields = stripped.split(maxsplit=1)
         if not SHA256_RE.fullmatch(fields[0]):
-            # Рядки-пам'ятки (key=value, без пробілів) — не записи про файли.
-            if len(fields) == 1 and "=" in stripped:
+            # Рядки-пам'ятки (key=value; значення може мати пробіли, як-от
+            # `uname=Linux WSM ...`) — не записи про файли.
+            if MEMO_RE.match(stripped):
                 continue
             # А все інше — помилка, а не привід мовчки викинути артефакт
             # із перевірки (fail-closed).
