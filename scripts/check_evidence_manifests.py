@@ -69,7 +69,12 @@ def parse_manifest(path: Path) -> list[Entry]:
             continue
         fields = stripped.split(maxsplit=1)
         if not SHA256_RE.fullmatch(fields[0]):
-            continue
+            # Рядки-пам'ятки (key=value, без пробілів) — не записи про файли.
+            if len(fields) == 1 and "=" in stripped:
+                continue
+            # А все інше — помилка, а не привід мовчки викинути артефакт
+            # із перевірки (fail-closed).
+            raise ManifestError(f"{path}:{line_number}: malformed SHA-256 {fields[0]!r}")
         if len(fields) != 2 or not fields[1].strip():
             raise ManifestError(f"{path}:{line_number}: SHA-256 entry has no artifact path")
         artifact = fields[1].strip()

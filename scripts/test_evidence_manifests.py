@@ -220,6 +220,24 @@ class EvidenceManifestExceptionTests(unittest.TestCase):
         with self.assertRaisesRegex(ManifestError, "duplicate exception"):
             self.write_exceptions([row, row])
 
+    def test_malformed_manifest_line_fails_closed(self) -> None:
+        digest, recorded, _ = self.records[0]
+        self.manifest.write_text(
+            f"{digest}  {recorded}\n{digest[:-1]}  /original/host/short.txt\n",
+            encoding="utf-8",
+        )
+        with self.assertRaisesRegex(ManifestError, "malformed SHA-256"):
+            verify_manifest(self.root, self.manifest, {})
+
+    def test_manifest_metadata_lines_are_not_entries(self) -> None:
+        digest, recorded, _ = self.records[0]
+        self.manifest.write_text(
+            f"capture-utc=2026-11-27T05:11:33Z\nboot0=UNPROVEN\n{digest}  {recorded}\n",
+            encoding="utf-8",
+        )
+        result, _ = verify_manifest(self.root, self.manifest, {})
+        self.assertEqual(result.verified, 1)
+
     def test_malformed_exception_fails(self) -> None:
         with self.assertRaisesRegex(ManifestError, "exactly four"):
             self.write_exceptions([f"{self.manifest_rel}\t{self.missing_path}\t{self.missing_sha}"])
