@@ -1,4 +1,5 @@
 # clean-room Vulkan compute benchmark artifacts
+# 26.12.2026: у журналах ядра цієї теки MAC-адресу мережевої карти замінено на <MAC>; суми перераховано.
 bdf=0000:01:00.0
 binding=nvidia
 icd=/usr/share/vulkan/icd.d/nvidia_icd.json
@@ -13,7 +14,7 @@ eacabfe50cfc266c7397aa31775381cbfc2d037ddbc1f05909f0f84617a6f0d6  /home/agents/g
 3c4e97c1a405d62cc867e0ddc2ff9da84bc11758015e466bba1ee66777f252a0  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/04-binding.txt
 9c25ccf0cf19b0ee0c2d27d070d0058b52ea99a254c79c4619f379382b05ec12  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/05-icd.txt
 ae33a3e4913f4d7cdceb3265de94c5cd9bf2893373202efd250f696277ef5f90  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/06-vulkaninfo.txt
-a4477b21d89975527ea502b3b2460337782dab6055e1a219dc4c0d967af7a4cf  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/07-kernel-before.txt
+5857d54d7e3e610e7a737b66432fb39f0988efa176260fbd4e1dc4a68a44ee24  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/07-kernel-before.txt
 868c709bf241af1ea73b808dc0b9f1dedb6896347de4883fc96d1acaac51e003  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/08-run.log
-a4477b21d89975527ea502b3b2460337782dab6055e1a219dc4c0d967af7a4cf  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/09-kernel-after.txt
+5857d54d7e3e610e7a737b66432fb39f0988efa176260fbd4e1dc4a68a44ee24  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/09-kernel-after.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-matrix-1048576-ls256-s16-rep3/10-kernel-delta.txt

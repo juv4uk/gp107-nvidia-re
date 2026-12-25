@@ -717,7 +717,7 @@
 лис 27 19:53:01 WSM kernel: i2c i2c-0: Successfully instantiated SPD at 0x50
 лис 27 19:53:01 WSM kernel: i2c i2c-0: Successfully instantiated SPD at 0x51
 лис 27 19:53:01 WSM kernel: libata version 3.00 loaded.
-лис 27 19:53:01 WSM kernel: alx 0000:06:00.0 eth0: Qualcomm Atheros AR816x/AR817x Ethernet [40:8d:5c:40:a1:2c]
+лис 27 19:53:01 WSM kernel: alx 0000:06:00.0 eth0: Qualcomm Atheros AR816x/AR817x Ethernet [<MAC>]
 лис 27 19:53:01 WSM kernel: xhci_hcd 0000:00:14.0: xHCI Host Controller
 лис 27 19:53:01 WSM kernel: xhci_hcd 0000:00:14.0: new USB bus registered, assigned bus number 1
 лис 27 19:53:01 WSM kernel: xhci_hcd 0000:00:14.0: hcc params 0x200077c1 hci version 0x100 quirks 0x0000000001109810

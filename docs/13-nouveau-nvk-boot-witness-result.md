@@ -24,7 +24,7 @@
 | `W1:BOOT-CMDLINE` | `01-cmdline.txt` | `0c6bfced87d4` | `runtime-proven` |
 | `W2:PCI-IDENTITY` | `02-lspci.txt` | `6cd6ac6518eb` | `runtime-proven` |
 | `W3:NVIDIA-MODULES-ABSENT` | `03-lsmod.txt` | `bf6f1d2a9a77` | `runtime-proven negative` |
-| `W4:KERNEL-LOG` | `04-kernel-log.txt` | `751e8386f4f7` | `runtime-proven` |
+| `W4:KERNEL-LOG` | `04-kernel-log.txt` | `cf6b306e0c50` | `runtime-proven` |
 | `W5:DEBUGFS` | `06-debugfs-files.txt` | `7093c1611fc4` | `best-effort / unavailable` |
 | `W6:MMIO-DEFERRED` | `08-mmio.txt` | `faf3ee2af8e0` | `UNPROVEN` (свідомо) |
 | `W7:NVK-DRIVER-ID` | `09-vulkaninfo.txt` | `2a0900d13017` | `runtime-proven` |

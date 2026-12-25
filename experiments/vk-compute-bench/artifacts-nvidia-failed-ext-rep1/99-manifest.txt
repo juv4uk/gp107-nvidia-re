@@ -1,4 +1,5 @@
 # clean-room Vulkan compute benchmark artifacts
+# 26.12.2026: у журналах ядра цієї теки MAC-адресу мережевої карти замінено на <MAC>; суми перераховано.
 bdf=0000:01:00.0
 binding=nvidia
 icd=/usr/share/vulkan/icd.d/nvidia_icd.json
@@ -13,7 +14,7 @@ bb0191802d62c01a956141bc5bb5a00165ea8b7f9d66d33bc5e986fcc94a6bfb  /home/agents/g
 3c4e97c1a405d62cc867e0ddc2ff9da84bc11758015e466bba1ee66777f252a0  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/04-binding.txt
 9c25ccf0cf19b0ee0c2d27d070d0058b52ea99a254c79c4619f379382b05ec12  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/05-icd.txt
 ae33a3e4913f4d7cdceb3265de94c5cd9bf2893373202efd250f696277ef5f90  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/06-vulkaninfo.txt
-15ee3c28fa4b851e7f2683ebdcaa7992249e1de99bc2dc344892df5884a7554d  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/07-kernel-before.txt
+7b2200a0d6cf867efb10dc89ae8e1557e7572136de89b4f3ffb79bc107a86e44  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/07-kernel-before.txt
 4659f5f0daf0690b65a2ec3ad55cd6dbbdbde2b27a9d3e7b84442572067acfc9  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/08-run.log
-15ee3c28fa4b851e7f2683ebdcaa7992249e1de99bc2dc344892df5884a7554d  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/09-kernel-after.txt
+7b2200a0d6cf867efb10dc89ae8e1557e7572136de89b4f3ffb79bc107a86e44  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/09-kernel-after.txt
 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  /home/agents/gp107-nvidia-re/experiments/vk-compute-bench/artifacts-nvidia-fixed-rep1/10-kernel-delta.txt

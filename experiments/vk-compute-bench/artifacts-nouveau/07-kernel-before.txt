@@ -717,7 +717,7 @@
 лис 27 18:39:08 WSM kernel: i2c i2c-0: Successfully instantiated SPD at 0x50
 лис 27 18:39:08 WSM kernel: i2c i2c-0: Successfully instantiated SPD at 0x51
 лис 27 18:39:08 WSM kernel: SCSI subsystem initialized
-лис 27 18:39:08 WSM kernel: alx 0000:06:00.0 eth0: Qualcomm Atheros AR816x/AR817x Ethernet [40:8d:5c:40:a1:2c]
+лис 27 18:39:08 WSM kernel: alx 0000:06:00.0 eth0: Qualcomm Atheros AR816x/AR817x Ethernet [<MAC>]
 лис 27 18:39:08 WSM kernel: tsc: Refined TSC clocksource calibration: 2712.000 MHz
 лис 27 18:39:08 WSM kernel: clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x2717868ea45, max_idle_ns: 440795316085 ns
 лис 27 18:39:08 WSM kernel: clocksource: Switched to clocksource tsc

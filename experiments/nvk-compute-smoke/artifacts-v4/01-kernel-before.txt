@@ -706,7 +706,7 @@
 лис 27 07:10:21 WSM kernel: ACPI: button: Power Button [PWRB]
 лис 27 07:10:21 WSM kernel: input: Power Button as /devices/platform/LNXPWRBN:00/input/input2
 лис 27 07:10:21 WSM kernel: ACPI: button: Power Button [PWRF]
-лис 27 07:10:21 WSM kernel: alx 0000:06:00.0 eth0: Qualcomm Atheros AR816x/AR817x Ethernet [40:8d:5c:40:a1:2c]
+лис 27 07:10:21 WSM kernel: alx 0000:06:00.0 eth0: Qualcomm Atheros AR816x/AR817x Ethernet [<MAC>]
 лис 27 07:10:21 WSM kernel: i801_smbus 0000:00:1f.4: enabling device (0001 -> 0003)
 лис 27 07:10:21 WSM kernel: i801_smbus 0000:00:1f.4: SPD Write Disable is set
 лис 27 07:10:21 WSM kernel: i801_smbus 0000:00:1f.4: SMBus using PCI interrupt
