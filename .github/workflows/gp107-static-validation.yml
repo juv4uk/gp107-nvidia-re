@@ -16,6 +16,7 @@ on:
       - "evidence/**"
       - "experiments/**"
       - "docs/**"
+      - "tests/**"
   pull_request:
     paths:
       - ".github/workflows/gp107-static-validation.yml"
@@ -26,6 +27,7 @@ on:
       - "evidence/**"
       - "experiments/**"
       - "docs/**"
+      - "tests/**"
 
 permissions:
   contents: read
@@ -93,6 +95,14 @@ jobs:
       - name: Matrix collector runtime firewall and manifest verification
         run: bash scripts/test-gp107-matrix-collector.sh
 
+      - name: nvdriver GP107 pre-GSP source-contract tests
+        run: python3 -m unittest tests.test_nvdriver_gp107_preflight
+
+      - name: nvdriver exact-target evidence-scope tests
+        run: |
+          python3 -m unittest tests.test_nvdriver_evidence_scope
+          python3 scripts/check_nvdriver_evidence_scope.py
+
       - name: Run host-independent fail-closed source guard
         run: make test-valid-cards-static
 
@@ -135,6 +145,7 @@ jobs:
             echo "- C11 capability identity: compiled with -Werror; fail-closed gate passed"
             echo "- Pascal capability driver: FPC 3.2.2, byte-identical to C on fixtures"
             echo "- x86-64 assembly slice: C/asm equivalence checked; no hardware MMIO"
+            echo "- nvdriver target stages: see evidence/nvdriver-target-stage-ledger.json"
             echo "- GPU/RM/MMIO/firmware/reboot: NOT_RUN (MMIO seam read-only and opt-in)"
             echo "- Multi-NVIDIA runtime negative: NOT_RUN"
           } >> "$GITHUB_STEP_SUMMARY"
