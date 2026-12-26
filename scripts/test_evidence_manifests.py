@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import subprocess
 import sys
@@ -163,7 +164,20 @@ class EvidenceManifestExceptionTests(unittest.TestCase):
             outside.parent.mkdir()
             outside.write_bytes(b"must not be read as bundle evidence")
             link = bundle / "artifact.txt"
-            link.symlink_to(outside)
+            try:
+                link.symlink_to(outside)
+            except (OSError, NotImplementedError) as exc:
+                # Windows без Developer Mode: WinError 1314 (або 1/50) —
+                # відмова системи створити посилання, а не вада коду. Інші
+                # помилки (посилання вже є, немає каталогу) і далі валять
+                # пробу, щоб справжня поломка не стала тихим пропуском.
+                if (
+                    getattr(exc, "winerror", None) not in (1314, 1, 50)
+                    and getattr(exc, "errno", None) not in (errno.EPERM, errno.EACCES)
+                    and not isinstance(exc, NotImplementedError)
+                ):
+                    raise
+                self.skipTest(f"Символічні посилання тут не підтримуються: {exc}")
             digest = hashlib.sha256(outside.read_bytes()).hexdigest()
             manifest = bundle / "99-manifest.txt"
             manifest.write_text(f"{digest}  artifact.txt\n", encoding="utf-8")
