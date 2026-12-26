@@ -85,6 +85,14 @@ jobs:
         # no workflow ran it, so a regression would have been invisible.
         run: bash scripts/check-no-driver-overreach.sh
 
+      - name: Capability identity gate
+        # Був у дереві, але жоден workflow його не кликав: через це гейт ловив
+        # сам себе (ABI-пін стоїть у ньому ж) і падав — і цього ніхто не бачив.
+        run: bash scripts/test-capability-identity.sh
+
+      - name: Open driver capability gate
+        run: bash scripts/test-open-driver-capability.sh
+
       - name: Matrix collector runtime firewall and manifest verification
         run: bash scripts/test-gp107-matrix-collector.sh
 

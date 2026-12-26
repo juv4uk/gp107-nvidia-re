@@ -23,8 +23,13 @@ step 'driver firewall (code, not prose)'
 bash "$ROOT/scripts/check-no-driver-overreach.sh"
 
 step 'ABI authority boundary'
+# Гейт не має ловити сам себе: рядок-пін стоїть у двох скриптах-гейтах
+# (тут і в test-capability-driver.sh), тому їх виключаємо з пошуку.
 if grep -RIl 'b5ec3211f6bd07fb7c4a5f704875892eff145b91' \
-     pascal scripts tests 2>/dev/null >/dev/null; then
+     pascal scripts tests 2>/dev/null \
+   | grep -v -x -e 'scripts/test-capability-identity.sh' \
+                -e 'scripts/test-capability-driver.sh' \
+   | grep -q . ; then
   fail 'код research-репо містить authoritative ABI-pin'
 fi
 echo 'ABI-BOUNDARY-OK pin-in-code=absent documented-provenance=allowed'
