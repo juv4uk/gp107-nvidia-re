@@ -16,6 +16,7 @@ on:
       - "evidence/**"
       - "experiments/**"
       - "docs/**"
+      - "tests/**"
   pull_request:
     paths:
       - ".github/workflows/gp107-static-validation.yml"
@@ -26,6 +27,7 @@ on:
       - "evidence/**"
       - "experiments/**"
       - "docs/**"
+      - "tests/**"
 
 permissions:
   contents: read
@@ -92,6 +94,9 @@ jobs:
 
       - name: Matrix collector runtime firewall and manifest verification
         run: bash scripts/test-gp107-matrix-collector.sh
+
+      - name: GP107 VPState 2.0 offline decoder tests
+        run: python3 -m unittest tests.test_gp107_vpstate20
 
       - name: Run host-independent fail-closed source guard
         run: make test-valid-cards-static
