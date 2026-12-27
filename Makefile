@@ -1,4 +1,4 @@
-.PHONY: all test test-valid-cards-static test-capability-driver gate-root test-root clean
+.PHONY: all test test-valid-cards-static test-capability-driver test-gp107-vpstate20 gate-root test-root clean
 
 all:
 	$(MAKE) -C probes
@@ -12,6 +12,7 @@ test:
 	python3 scripts/test_evidence_manifests.py
 	python3 scripts/check_ioctl_map_drift.py
 	python3 -m unittest tests.test_decode_ioctl tests.test_e1_trace_table tests.test_ioctl_map_drift
+	python3 -m unittest tests.test_gp107_vpstate20
 	bash scripts/test-gp107-matrix-collector.sh
 
 # Додатковий C11-гейт: не змінює базовий Pascal-гейт і не торкається заліза
@@ -22,6 +23,10 @@ test-capability-driver:
 # Host-independent source guard: no FPC, GPU discovery or RM ioctl.
 test-valid-cards-static:
 	PASCAL_PROBE_STATIC_ONLY=1 bash scripts/test-pascal-probe.sh
+
+# Synthetic offline VPState 2.0 fixtures only; no ROM acquisition or GPU access.
+test-gp107-vpstate20:
+	python3 -m unittest tests.test_gp107_vpstate20
 
 # Опційний root-свідок. Не входить до `test`: базовий гейт лишається
 # детермінованим і не потребує sudo. За потреби: SUDO_FLAGS=-S.
