@@ -7,7 +7,7 @@ finish() {
   local rc=$?
   if [ "$rc" -ne 0 ]; then
     printf 'MATRIX-COLLECTOR-TEST-FAIL status=%s\n' "$rc" >&2
-    for artifact in "$WORK"/*.log "$WORK"/*/00-status.txt "$WORK"/*/10-manifest-check.txt; do
+    for artifact in "$WORK"/*.log "$WORK"/*/00-status.txt "$WORK"/*/10-manifest-check.txt "$WORK"/*/11-host-platform-baseline.txt; do
       [ -f "$artifact" ] || continue
       printf '\n--- %s ---\n' "$artifact" >&2
       sed -n '1,120p' "$artifact" >&2 || true
@@ -21,8 +21,20 @@ trap 'rc=$?; printf "MATRIX-COLLECTOR-ERR line=%s status=%s command=%s\\n" "$LIN
 note() { printf '[matrix-test] %s\n' "$*" >&2; }
 FAKEBIN="$WORK/bin"
 SYS_ROOT="$WORK/sys"
+HOST_ROOT="$WORK/host"
 MARKER="$WORK/gpu-runtime-invoked"
-mkdir -p "$FAKEBIN" "$SYS_ROOT/bus/pci/devices"
+mkdir -p "$FAKEBIN" "$SYS_ROOT/bus/pci/devices" "$SYS_ROOT/class/dmi/id" \
+  "$SYS_ROOT/firmware/efi" "$SYS_ROOT/kernel/iommu_groups/0" "$HOST_ROOT/proc"
+printf 'Test Board Vendor\n' > "$SYS_ROOT/class/dmi/id/sys_vendor"
+printf 'WSM Test Board\n' > "$SYS_ROOT/class/dmi/id/product_name"
+printf '1.0\n' > "$SYS_ROOT/class/dmi/id/product_version"
+printf 'Firmware Vendor\n' > "$SYS_ROOT/class/dmi/id/bios_vendor"
+printf 'TEST-UEFI-1\n' > "$SYS_ROOT/class/dmi/id/bios_version"
+printf '2026-01-02\n' > "$SYS_ROOT/class/dmi/id/bios_date"
+# This private field is a negative control: the collector must never read it.
+printf 'DO_NOT_DISCLOSE_SERIAL\n' > "$SYS_ROOT/class/dmi/id/product_serial"
+printf 'model name : Test CPU 6400\n' > "$HOST_ROOT/proc/cpuinfo"
+printf 'quiet intel_iommu=on iommu=pt secret_value=must-not-leak\n' > "$HOST_ROOT/proc/cmdline"
 GPU="$SYS_ROOT/bus/pci/devices/0000:03:00.0"
 INTEL="$SYS_ROOT/bus/pci/devices/0000:00:02.0"
 mkdir -p "$GPU/hwmon/hwmon0" "$INTEL/hwmon/hwmon0"
@@ -86,6 +98,7 @@ GLX
 chmod +x "$FAKEBIN"/*
 export PATH="$FAKEBIN:$PATH"
 export WSM_SYS_ROOT="$SYS_ROOT"
+export WSM_HOST_ROOT="$HOST_ROOT"
 export GPU_RUNTIME_MARKER="$MARKER"
 
 # Build a hermetic PATH: only the requested fake tools plus real core utilities.
@@ -95,7 +108,7 @@ make_minimal_path() {
   local destination="$1"
   shift
   mkdir "$destination"
-  for tool in dirname date mkdir mktemp awk cat basename readlink sha256sum grep tail rm bash python3 cp git; do
+  for tool in dirname date mkdir mktemp awk cat basename readlink sha256sum grep sed tr tail rm bash python3 cp git; do
     local resolved
     resolved="$(command -v "$tool")"
     ln -s "$resolved" "$destination/$tool"
@@ -115,6 +128,15 @@ grep -q 'VERBOSE-BDF=0000:03:00.0' "$OUT/05-pci-driver.txt"
 grep -q 'VERBOSE-BDF=0000:03:00.0' "$OUT/06-pci-verbose.txt"
 grep -q 'temp1_input=42000' "$OUT/09-gp107-thermal-and-clocks.txt"
 ! grep -q '99999' "$OUT/09-gp107-thermal-and-clocks.txt"
+grep -Fxq 'host_platform=collected' "$OUT/00-status.txt"
+grep -Fxq 'boot_mode=UEFI' "$OUT/11-host-platform-baseline.txt"
+grep -Fxq 'dmi.product_name=WSM Test Board' "$OUT/11-host-platform-baseline.txt"
+! grep -Eq '[[:space:]]+$' "$OUT/11-host-platform-baseline.txt"
+grep -Fxq 'cpu_model=Test CPU 6400' "$OUT/11-host-platform-baseline.txt"
+grep -q 'iommu_cmdline=intel_iommu=on iommu=pt' "$OUT/11-host-platform-baseline.txt"
+! grep -q 'secret_value\|DO_NOT_DISCLOSE_SERIAL\|product_serial' "$OUT/11-host-platform-baseline.txt"
+grep -Fxq 'privacy=serials-uuid-hostname-raw-vbios-not-collected' "$OUT/11-host-platform-baseline.txt"
+grep -Fxq 'hardware_access=NO_MMIO_NO_GPU_API_NO_DEVICE_WRITES' "$OUT/11-host-platform-baseline.txt"
 grep -Fxq 'gpu_runtime=NOT_RUN:owner-approval-required' "$OUT/00-status.txt"
 [ ! -e "$MARKER" ]
 
