@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "target": {
+    "pci_id": "10de:1c82",
+    "model": "GeForce GTX 1050 Ti",
+    "architecture": "GP107"
+  },
+  "target_stages": [
+    {
+      "name": "level_0_offline",
+      "pci_id": "10de:1c82",
+      "status": "PASS",
+      "evidence": {
+        "kind": "offline-target",
+        "pci_id": "10de:1c82",
+        "url": "https://github.com/nvdriver/nvdriver/pull/332#issuecomment-7725386128",
+        "scope": "CPU-only VPState 2.0 VBIOS decode on the exact GTX 1050 Ti ROM; independent byte-level parser agreed across the reported comparisons. This does not exercise the driver's ROM fetch, first-open, or runtime."
+      },
+      "notes": "Limited offline VBIOS decode PASS only; do not promote this to first-open or runtime support."
+    },
+    {
+      "name": "level_1_first_open",
+      "pci_id": "10de:1c82",
+      "status": "NOT_RUN",
+      "evidence": null,
+      "notes": "No first-open/bind experiment has been run on the exact target."
+    },
+    {
+      "name": "level_2_runtime",
+      "pci_id": "10de:1c82",
+      "status": "NOT_RUN",
+      "evidence": null,
+      "notes": "No nvdriver runtime/CUDA experiment has been run on the exact target."
+    }
+  ],
+  "source_preflight": {
+    "result": "BLOCKED",
+    "observed_upstream_commit": "c6f78bac0b7e096f2702d68c16efd25ffa455457",
+    "evidence_url": "https://github.com/nvdriver/nvdriver/commit/c6f78bac0b7e096f2702d68c16efd25ffa455457",
+    "blocker_url": "https://github.com/nvdriver/nvdriver/pull/1653",
+    "notes": "Upstream master has the read-only inventory call on the GSP path but not in the Maxwell/Pascal pre-GSP branch. Source preflight is not a hardware test."
+  },
+  "external_witnesses": [
+    {
+      "pci_id": "10de:1b38",
+      "gpu": "Tesla P40 (GP102)",
+      "test": "Maxwell/Pascal pre-GSP read-only register inventory logging",
+      "status": "PASS",
+      "evidence_url": "https://github.com/nvdriver/nvdriver/pull/1653",
+      "limitations": "Inventory logging only; first_open=ENOTSUP was expected with runtime engines disabled; no CUDA context; not GTX 1050 Ti."
+    },
+    {
+      "pci_id": "10de:1cb3",
+      "gpu": "Quadro P400 (GP107GL)",
+      "test": "Bounded display/KMS and TMDS validation",
+      "status": "PASS",
+      "evidence_url": "https://github.com/nvdriver/nvdriver/pull/1637",
+      "limitations": "Different PCI device ID and product; does not establish GTX 1050 Ti runtime support or every display protocol path."
+    },
+    {
+      "pci_id": "10de:1c20",
+      "gpu": "GP106M",
+      "test": "Pascal runlist/RAMFC and related low-level paths",
+      "status": "PASS",
+      "evidence_url": "https://github.com/nvdriver/nvdriver/pull/1607",
+      "limitations": "Different GPU family and PCI device ID; not GP107 and not GTX 1050 Ti."
+    },
+    {
+      "pci_id": "10de:1c81",
+      "gpu": "GeForce GTX 1050 (GP107)",
+      "test": "Bare-metal staged bring-up and bit-exact CUDA 1M-kernel result on nvdriver PR #332 tip 6810aed9",
+      "status": "PASS",
+      "evidence_url": "https://github.com/nvdriver/nvdriver/pull/332#issuecomment-7680763552",
+      "limitations": "GTX 1050 desktop has PCI ID 10de:1c81, not the target 10de:1c82 GTX 1050 Ti. Similar GPU family does not make it an exact-target witness."
+    }
+  ]
+}
